@@ -1,0 +1,116 @@
+import re
+import math
+import time
+
+COMMON_PASSWORDS = ["123456", "admin", "qwerty", "password"]
+
+
+def check_strength(password):
+    score = 0
+    feedback = []
+
+    # Length
+    if len(password) >= 8:
+        score += 1
+    else:
+        feedback.append("Password 8 characters এর কম।")
+
+    if len(password) >= 12:
+        score += 1
+
+    # Capital letter
+    if re.search(r"[A-Z]", password):
+        score += 1
+    else:
+        feedback.append("একটি capital letter add কর।")
+
+    # Small letter
+    if re.search(r"[a-z]", password):
+        score += 1
+    else:
+        feedback.append("একটি small letter add কর।")
+
+    # Number
+    if re.search(r"[0-9]", password):
+        score += 1
+    else:
+        feedback.append("একটি number add কর।")
+
+    # Special character
+    if re.search(r"[@#$%&_+()=\-]", password):
+        score += 1
+    else:
+        feedback.append("একটি special character add কর।")
+
+    # Common password
+    if password.lower() in COMMON_PASSWORDS:
+        score = 0
+        feedback.append("এটা খুবই common password!")
+
+    # Strength
+    if score <= 2:
+        strength = "Very Weak"
+    elif score <= 4:
+        strength = "Medium"
+    else:
+        strength = "Strong"
+
+    return strength, score, feedback
+
+
+def estimate_crack_time(password):
+    charset = 0
+
+    if re.search(r"[A-Z]", password):
+        charset += 26
+
+    if re.search(r"[a-z]", password):
+        charset += 26
+
+    if re.search(r"[0-9]", password):
+        charset += 10
+
+    if re.search(r"[@#$%&_+()=\-]", password):
+        charset += 12
+
+    if charset == 0:
+        return "Cannot estimate"
+
+    combinations = charset ** len(password)
+
+    guesses_per_sec = 1_000_000_000
+
+    seconds = combinations / guesses_per_sec
+
+    if seconds < 60:
+        return f"{seconds:.2f} সেকেন্ড"
+
+    elif seconds < 3600:
+        return f"{seconds / 60:.2f} মিনিট"
+
+    elif seconds < 86400:
+        return f"{seconds / 3600:.2f} ঘণ্টা"
+
+    else:
+        return f"{seconds / 31536000:.2f} বছর"
+
+
+print("=== PassGuard - Password Security Checker ===")
+
+user_pass = input("Enter your password: ")
+
+strength, score, feedback = check_strength(user_pass)
+
+crack_time = estimate_crack_time(user_pass)
+
+print(f"\nStrength: {strength} - Score: {score}/6")
+print(f"Estimated crack time: {crack_time}")
+
+if feedback:
+    print("\nAdvice:")
+
+    for tip in feedback:
+        print(f"- {tip}")
+
+else:
+    print("\nCongratulations! Your password is strong.")
