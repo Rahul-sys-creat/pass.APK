@@ -1,0 +1,9 @@
+import segno
+
+wifi = "WIFI:T:WPA;S:MyWifi;p:python123;;"
+
+qr = segno.make(wifi)
+qr.save("wifi_qr.png", scale = 8)
+
+
+print("🛜Wi-fi QR Created!")
